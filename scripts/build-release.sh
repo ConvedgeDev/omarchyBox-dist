@@ -188,21 +188,22 @@ claude_verify=(gpg --no-options --homedir "$claude_gpg" --batch --no-autostart)
 claude_verify+=(--no-auto-key-retrieve --no-auto-key-import --trust-model always --status-fd 1)
 # APT supports both inline and detached signatures. Never retry a bad signature
 # against a different metadata file.
-if http_status=$(fetch "$release_base/InRelease" "$claude_stage/InRelease" --write-out '%{http_code}'); then
-    status=$("${claude_verify[@]}" --output "$claude_stage/Release" --decrypt "$claude_stage/InRelease") ||
-        die 'Anthropic InRelease signature verification failed.'
-else
-    curl_status=$?
-    case "$curl_status:$http_status" in
-        22:404|22:410) ;;
-        *) die "Could not fetch Anthropic InRelease (curl $curl_status, HTTP $http_status)." ;;
-    esac
-    printf 'Anthropic InRelease unavailable. Verifying Release with Release.gpg.\n' >&2
-    fetch "$release_base/Release" "$claude_stage/Release"
-    fetch "$release_base/Release.gpg" "$claude_stage/Release.gpg"
-    status=$("${claude_verify[@]}" --verify "$claude_stage/Release.gpg" "$claude_stage/Release") ||
-        die 'Anthropic Release.gpg signature verification failed.'
-fi
+http_status=$(fetch "$release_base/InRelease" "$claude_stage/InRelease" --no-fail --write-out '%{http_code}') ||
+    die 'Could not fetch Anthropic InRelease.'
+case "$http_status" in
+    200)
+        status=$("${claude_verify[@]}" --output "$claude_stage/Release" --decrypt "$claude_stage/InRelease") ||
+            die 'Anthropic InRelease signature verification failed.'
+        ;;
+    404|410)
+        printf 'Anthropic InRelease unavailable. Verifying Release with Release.gpg.\n' >&2
+        fetch "$release_base/Release" "$claude_stage/Release"
+        fetch "$release_base/Release.gpg" "$claude_stage/Release.gpg"
+        status=$("${claude_verify[@]}" --verify "$claude_stage/Release.gpg" "$claude_stage/Release") ||
+            die 'Anthropic Release.gpg signature verification failed.'
+        ;;
+    *) die "Could not fetch Anthropic InRelease (HTTP $http_status)." ;;
+esac
 awk -v pin="$CLAUDE_FPR" '
     $1 == "[GNUPG:]" && $2 == "VALIDSIG" && ($3 == pin || $NF == pin) { valid++ }
     $1 == "[GNUPG:]" && $2 ~ /^(BADSIG|ERRSIG|EXPSIG|EXPKEYSIG|REVKEYSIG|KEYREVOKED|KEYEXPIRED|SIGEXPIRED)$/ { invalid=1 }
