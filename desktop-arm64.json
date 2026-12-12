@@ -1,47 +1,48 @@
 {
   "schema_version": 1,
-  "release": "v0.1.21",
+  "release": "v0.1.22",
   "architecture": "Linux ARM64",
-  "verified_on": "2026-11-25",
+  "verified_on": "2026-12-13",
   "repository": "https://github.com/ConvedgeDev/omarchyBox-dist",
   "packages": [
     {
       "name": "Claude Desktop",
-      "version": "6.28899.6",
-      "filename": "claude-desktop_6.28899.6_arm64.deb",
-      "url": "https://downloads.claude.ai/claude-desktop/apt/stable/pool/main/c/claude-desktop/claude-desktop_6.28899.6_arm64.deb",
-      "size_bytes": 184303444,
-      "sha256": "239c20d218456cacc656d48382fd59116325ac679aa4e476377af1456ac85715",
+      "version": "19.9903.1",
+      "filename": "claude-desktop_19.9903.1_arm64.deb",
+      "url": "https://downloads.claude.ai/claude-desktop/apt/stable/pool/main/c/claude-desktop/claude-desktop_19.9903.1_arm64.deb",
+      "size_bytes": 196548056,
+      "sha256": "7bf6ae490c122f41d1ee5a7af7d4c035e87c44eebe346baab8e19bc2153194c0",
       "verification": {
-        "method": "OpenPGP signed InRelease, SHA-256 of ARM64 Packages.gz, SHA-256 of DEB",
+        "method": "OpenPGP signed Release, SHA-256 of ARM64 Packages.gz, SHA-256 of DEB",
         "metadata": {
           "signing_key": "https://downloads.claude.ai/claude-desktop/key.asc",
-          "signed_release": "https://downloads.claude.ai/claude-desktop/apt/stable/dists/stable/InRelease",
-          "package_index": "https://downloads.claude.ai/claude-desktop/apt/stable/dists/stable/main/binary-arm64/Packages.gz"
+          "signed_release": "https://downloads.claude.ai/claude-desktop/apt/stable/dists/stable/Release",
+          "package_index": "https://downloads.claude.ai/claude-desktop/apt/stable/dists/stable/main/binary-arm64/Packages.gz",
+          "release_signature": "https://downloads.claude.ai/claude-desktop/apt/stable/dists/stable/Release.gpg"
         },
-        "release_valid_until_utc": "Tue, 01 Dec 2026 18:23:29 UTC",
+        "release_valid_until_utc": "Sun, 10 Jan 2027 04:55:36 UTC",
         "signing_key_fingerprint": "31DDDE24DDFAB679F42D7BD2BAA929FF1A7ECACE"
       },
-      "release_url": "https://github.com/ConvedgeDev/omarchyBox-dist/releases/download/v0.1.21/claude-desktop_6.28899.6_arm64.deb"
+      "release_url": "https://github.com/ConvedgeDev/omarchyBox-dist/releases/download/v0.1.22/claude-desktop_19.9903.1_arm64.deb"
     },
     {
       "name": "ChatGPT / Codex App",
-      "version": "26.1120.50957-1",
-      "filename": "chatgpt-bin-26.1120.50957-1-aarch64.pkg.tar.zst",
-      "url": "https://persistent.oaistatic.com/codex-app-prod/linux/arch/26.1120.50957/aarch64/chatgpt-bin-26.1120.50957-1-aarch64.pkg.tar.zst",
-      "size_bytes": 527889021,
-      "sha256": "6443b65157cf3973c6c803200cf81768363b1220f56f9ae11f2a2cb276869d8b",
+      "version": "26.1209.32027-1",
+      "filename": "chatgpt-bin-26.1209.32027-1-aarch64.pkg.tar.zst",
+      "url": "https://persistent.oaistatic.com/codex-app-prod/linux/arch/26.1209.32027/aarch64/chatgpt-bin-26.1209.32027-1-aarch64.pkg.tar.zst",
+      "size_bytes": 556340238,
+      "sha256": "9d2d20eda53aa3c65e3a5cae13101748462cea4c3121f54969ba696f2fa2d0b5",
       "verification": {
         "method": "OpenPGP signed Arch package index and detached package signature",
         "metadata": {
-          "signing_key": "https://persistent.oaistatic.com/codex-app-prod/linux/arch/26.1120.50957/repository-signing-key.gpg",
-          "package_index": "https://persistent.oaistatic.com/codex-app-prod/linux/arch/26.1120.50957/aarch64/openai-chatgpt.db",
-          "package_index_signature": "https://persistent.oaistatic.com/codex-app-prod/linux/arch/26.1120.50957/aarch64/openai-chatgpt.db.sig",
-          "package_signature": "https://persistent.oaistatic.com/codex-app-prod/linux/arch/26.1120.50957/aarch64/chatgpt-bin-26.1120.50957-1-aarch64.pkg.tar.zst.sig"
+          "signing_key": "https://persistent.oaistatic.com/codex-app-prod/linux/arch/26.1209.32027/repository-signing-key.gpg",
+          "package_index": "https://persistent.oaistatic.com/codex-app-prod/linux/arch/26.1209.32027/aarch64/openai-chatgpt.db",
+          "package_index_signature": "https://persistent.oaistatic.com/codex-app-prod/linux/arch/26.1209.32027/aarch64/openai-chatgpt.db.sig",
+          "package_signature": "https://persistent.oaistatic.com/codex-app-prod/linux/arch/26.1209.32027/aarch64/chatgpt-bin-26.1209.32027-1-aarch64.pkg.tar.zst.sig"
         },
         "signing_key_fingerprint": "3BFA0E4AE8B8CC16A2D9BA684A3B4A566C4660E4"
       },
-      "release_url": "https://github.com/ConvedgeDev/omarchyBox-dist/releases/download/v0.1.21/chatgpt-bin-26.1120.50957-1-aarch64.pkg.tar.zst"
+      "release_url": "https://github.com/ConvedgeDev/omarchyBox-dist/releases/download/v0.1.22/chatgpt-bin-26.1209.32027-1-aarch64.pkg.tar.zst"
     }
   ]
 }
