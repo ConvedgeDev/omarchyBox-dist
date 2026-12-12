@@ -36,7 +36,7 @@ Each installer should report `OK`. You can verify either file by keeping only it
 
 The release checksums are generated from the downloaded package bytes after the vendor signatures and signed indexes have been checked:
 
-- **Claude Desktop** — the `.deb` is listed in Anthropic's OpenPGP-signed APT `InRelease` file. The publisher pins Anthropic's signing-key fingerprint `31DDDE24DDFAB679F42D7BD2BAA929FF1A7ECACE`, verifies the ARM64 `Packages.gz` digest from `InRelease`, and then verifies the package size and SHA-256. See [Anthropic's Linux installation guide](https://support.claude.com/en/articles/10065433-install-claude-desktop).
+- **Claude Desktop** — the publisher verifies Anthropic's APT `InRelease` or, if unavailable, `Release` with its detached `Release.gpg` signature. It pins signing-key fingerprint `31DDDE24DDFAB679F42D7BD2BAA929FF1A7ECACE`, verifies the ARM64 `Packages.gz` digest from the signed metadata, and then verifies the package size and SHA-256. See [Anthropic's Linux installation guide](https://support.claude.com/en/articles/10065433-install-claude-desktop).
 - **ChatGPT / Codex App** — the package is recorded in OpenAI's OpenPGP-signed Arch repository index, and OpenAI also publishes a detached signature for the package. The publisher pins OpenAI's signing-key fingerprint `3BFA0E4AE8B8CC16A2D9BA684A3B4A566C4660E4`, verifies the repository index and package signature, and then verifies the signed size and SHA-256. See [OpenAI's Linux installation guide](https://learn.chatgpt.com/docs/linux/linux-app).
 
 ## Install on Linux
@@ -102,7 +102,7 @@ shasum --ignore-missing -a 256 --check SHA256SUMS
 
 Release 里的校验值由已经通过厂商签名和签名索引验证的安装包字节生成：
 
-- **Claude Desktop**：`.deb` 记录在 Anthropic 进行 OpenPGP 签名的 APT `InRelease` 中。发布脚本固定校验 Anthropic 签名密钥指纹 `31DDDE24DDFAB679F42D7BD2BAA929FF1A7ECACE`，验证 `InRelease` 中 ARM64 `Packages.gz` 的摘要，再核对安装包大小和 SHA-256。[Anthropic Linux 安装说明](https://support.claude.com/en/articles/10065433-install-claude-desktop)
+- **Claude Desktop**：发布脚本验证 Anthropic 的 APT `InRelease`。当厂商未提供该文件时，改用 `Release.gpg` 验证 `Release`。脚本固定校验签名密钥指纹 `31DDDE24DDFAB679F42D7BD2BAA929FF1A7ECACE`，验证已签名索引中 ARM64 `Packages.gz` 的摘要，再核对安装包大小和 SHA-256。[Anthropic Linux 安装说明](https://support.claude.com/en/articles/10065433-install-claude-desktop)
 - **ChatGPT / Codex App**：安装包记录在 OpenAI 进行 OpenPGP 签名的 Arch 仓库索引中，OpenAI 还提供安装包的独立签名。发布脚本固定校验 OpenAI 签名密钥指纹 `3BFA0E4AE8B8CC16A2D9BA684A3B4A566C4660E4`，验证仓库索引签名、安装包签名，再核对签名索引中的大小和 SHA-256。[OpenAI Linux 安装说明](https://learn.chatgpt.com/docs/linux/linux-app)
 
 ## 在 Linux 安装
