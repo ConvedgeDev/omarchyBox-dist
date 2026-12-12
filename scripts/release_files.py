@@ -98,6 +98,15 @@ def claude_select(stage: Path, index: str, base_url: str, key_url: str, key_fpr:
     info = versions[version]
     package_path = info["Filename"]
     filename = Path(package_path).name
+    detached = (stage / "Release.gpg").is_file()
+    signed_file = "Release" if detached else "InRelease"
+    metadata = {
+        "signing_key": key_url,
+        "signed_release": f"{base_url}/dists/stable/{signed_file}",
+        "package_index": f"{base_url}/dists/stable/{index}",
+    }
+    if detached:
+        metadata["release_signature"] = f"{base_url}/dists/stable/Release.gpg"
     return {
         "name": CLAUDE_NAME,
         "version": version,
@@ -106,12 +115,8 @@ def claude_select(stage: Path, index: str, base_url: str, key_url: str, key_fpr:
         "size_bytes": int(info["Size"]),
         "sha256": info["SHA256"],
         "verification": {
-            "method": "OpenPGP signed InRelease, SHA-256 of ARM64 Packages.gz, SHA-256 of DEB",
-            "metadata": {
-                "signing_key": key_url,
-                "signed_release": f"{base_url}/dists/stable/InRelease",
-                "package_index": f"{base_url}/dists/stable/{index}",
-            },
+            "method": f"OpenPGP signed {signed_file}, SHA-256 of ARM64 Packages.gz, SHA-256 of DEB",
+            "metadata": metadata,
             "release_valid_until_utc": valid_until,
             "signing_key_fingerprint": key_fpr,
         },

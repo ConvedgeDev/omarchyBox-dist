@@ -148,7 +148,7 @@ file_size() { wc -c < "$1" | tr -d '[:space:]'; }
 fetch() {
     curl --disable --proto '=https' --proto-redir '=https' --tlsv1.2 \
         --fail --silent --show-error --location --retry 3 --retry-delay 2 \
-        --connect-timeout 20 --max-time 1800 -o "$2" "$1"
+        --connect-timeout 20 --max-time 1800 -o "$2" "${@:3}" "$1"
 }
 
 gpg_fingerprint() {
@@ -183,15 +183,31 @@ claude_key_fpr=$(gpg_fingerprint "$claude_stage/key.asc" "$claude_gpg")
 [[ $claude_key_fpr == "$CLAUDE_FPR" ]] || die 'Anthropic signing-key fingerprint mismatch.'
 gpg --no-options --homedir "$claude_gpg" --batch --no-autostart --import "$claude_stage/key.asc" >/dev/null ||
     die 'Could not import the Anthropic signing key.'
-fetch "$CLAUDE_APT/dists/stable/InRelease" "$claude_stage/InRelease"
-claude_status=$(gpg --no-options --homedir "$claude_gpg" --batch --no-autostart \
-    --no-auto-key-retrieve --no-auto-key-import --trust-model always \
-    --status-fd 1 --output "$claude_stage/Release" --decrypt "$claude_stage/InRelease") ||
-    die 'Anthropic InRelease signature verification failed.'
-grep -q '^\[GNUPG:\] VALIDSIG ' <<<"$claude_status" || die 'Anthropic InRelease has no valid signature.'
-if grep -Eq '^\[GNUPG:\] (BADSIG|ERRSIG|REVKEYSIG|EXPSIG|EXPKEYSIG|KEYEXPIRED|SIGEXPIRED)( |$)' <<<"$claude_status"; then
-    die 'Anthropic InRelease signature is expired or invalid.'
+release_base=$CLAUDE_APT/dists/stable
+claude_verify=(gpg --no-options --homedir "$claude_gpg" --batch --no-autostart)
+claude_verify+=(--no-auto-key-retrieve --no-auto-key-import --trust-model always --status-fd 1)
+# APT supports both inline and detached signatures. Never retry a bad signature
+# against a different metadata file.
+if http_status=$(fetch "$release_base/InRelease" "$claude_stage/InRelease" --write-out '%{http_code}'); then
+    status=$("${claude_verify[@]}" --output "$claude_stage/Release" --decrypt "$claude_stage/InRelease") ||
+        die 'Anthropic InRelease signature verification failed.'
+else
+    curl_status=$?
+    case "$curl_status:$http_status" in
+        22:404|22:410) ;;
+        *) die "Could not fetch Anthropic InRelease (curl $curl_status, HTTP $http_status)." ;;
+    esac
+    printf 'Anthropic InRelease unavailable. Verifying Release with Release.gpg.\n' >&2
+    fetch "$release_base/Release" "$claude_stage/Release"
+    fetch "$release_base/Release.gpg" "$claude_stage/Release.gpg"
+    status=$("${claude_verify[@]}" --verify "$claude_stage/Release.gpg" "$claude_stage/Release") ||
+        die 'Anthropic Release.gpg signature verification failed.'
 fi
+awk -v pin="$CLAUDE_FPR" '
+    $1 == "[GNUPG:]" && $2 == "VALIDSIG" && ($3 == pin || $NF == pin) { valid++ }
+    $1 == "[GNUPG:]" && $2 ~ /^(BADSIG|ERRSIG|EXPSIG|EXPKEYSIG|REVKEYSIG|KEYREVOKED|KEYEXPIRED|SIGEXPIRED)$/ { invalid=1 }
+    END { exit !(valid == 1 && !invalid) }
+' <<<"$status" || die 'Anthropic repository was not signed by the pinned key.'
 fetch "$CLAUDE_APT/dists/stable/$CLAUDE_INDEX" "$claude_stage/Packages.gz"
 python3 scripts/release_files.py claude-select \
     "$claude_stage" "$CLAUDE_INDEX" "$CLAUDE_APT" "$CLAUDE_KEY_URL" "$CLAUDE_FPR" \
@@ -329,16 +345,15 @@ if ! git diff --cached --quiet; then
     git commit -m "Release $RELEASE Linux ARM64 desktop installers"
 fi
 
-tag_push=()
+tag_ref="refs/tags/$RELEASE"
 if git rev-parse -q --verify "refs/tags/$RELEASE" >/dev/null; then
     git tag -fa "$RELEASE" -m "Linux ARM64 desktop apps $RELEASE" HEAD
-    tag_push+=(--force)
+    tag_ref="+$tag_ref"
     note "Updated tag $RELEASE to the generated release commit."
 else
     git tag -a "$RELEASE" -m "Linux ARM64 desktop apps $RELEASE"
 fi
-git push origin "$BRANCH"
-git push "${tag_push[@]}" origin "refs/tags/$RELEASE"
+git push --atomic origin "refs/heads/$BRANCH" "$tag_ref"
 
 assets=("$STAGE/$claude_file" "$STAGE/$chatgpt_file" "$ROOT/SHA256SUMS" "$ROOT/desktop-arm64.json")
 for asset in "${assets[@]}"; do [[ -f $asset ]] || die "Missing release asset: $asset"; done
