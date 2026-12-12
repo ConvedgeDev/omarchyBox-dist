@@ -58,8 +58,13 @@ jobs:
           REPLACE_INPUT: ${{ inputs.replace_existing }}
           IF_CHANGED_INPUT: ${{ inputs.if_changed }}
           EVENT_NAME: ${{ github.event_name }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
         run: |
           args=()
+          # Validate feature branches with the same downloads and signature checks.
+          if [[ "$GITHUB_REF" != "refs/heads/$DEFAULT_BRANCH" ]]; then
+            args+=(--no-publish)
+          fi
           if [[ -n "$RELEASE_INPUT" ]]; then
             args+=(--release "$RELEASE_INPUT")
           fi
