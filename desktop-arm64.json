@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "release": "v0.1.22",
+  "release": "v0.1.23",
   "architecture": "Linux ARM64",
   "verified_on": "2026-12-13",
   "repository": "https://github.com/ConvedgeDev/omarchyBox-dist",
@@ -23,26 +23,26 @@
         "release_valid_until_utc": "Sun, 10 Jan 2027 04:55:36 UTC",
         "signing_key_fingerprint": "31DDDE24DDFAB679F42D7BD2BAA929FF1A7ECACE"
       },
-      "release_url": "https://github.com/ConvedgeDev/omarchyBox-dist/releases/download/v0.1.22/claude-desktop_19.9903.1_arm64.deb"
+      "release_url": "https://github.com/ConvedgeDev/omarchyBox-dist/releases/download/v0.1.23/claude-desktop_19.9903.1_arm64.deb"
     },
     {
       "name": "ChatGPT / Codex App",
-      "version": "26.1209.32027-1",
-      "filename": "chatgpt-bin-26.1209.32027-1-aarch64.pkg.tar.zst",
-      "url": "https://persistent.oaistatic.com/codex-app-prod/linux/arch/26.1209.32027/aarch64/chatgpt-bin-26.1209.32027-1-aarch64.pkg.tar.zst",
-      "size_bytes": 556340238,
-      "sha256": "9d2d20eda53aa3c65e3a5cae13101748462cea4c3121f54969ba696f2fa2d0b5",
+      "version": "26.1209.41427-1",
+      "filename": "chatgpt-bin-26.1209.41427-1-aarch64.pkg.tar.zst",
+      "url": "https://persistent.oaistatic.com/codex-app-prod/linux/arch/26.1209.41427/aarch64/chatgpt-bin-26.1209.41427-1-aarch64.pkg.tar.zst",
+      "size_bytes": 556467654,
+      "sha256": "4fb3b783a56ba386d98ef0060013809eac34df32e406017a445e056009591869",
       "verification": {
         "method": "OpenPGP signed Arch package index and detached package signature",
         "metadata": {
-          "signing_key": "https://persistent.oaistatic.com/codex-app-prod/linux/arch/26.1209.32027/repository-signing-key.gpg",
-          "package_index": "https://persistent.oaistatic.com/codex-app-prod/linux/arch/26.1209.32027/aarch64/openai-chatgpt.db",
-          "package_index_signature": "https://persistent.oaistatic.com/codex-app-prod/linux/arch/26.1209.32027/aarch64/openai-chatgpt.db.sig",
-          "package_signature": "https://persistent.oaistatic.com/codex-app-prod/linux/arch/26.1209.32027/aarch64/chatgpt-bin-26.1209.32027-1-aarch64.pkg.tar.zst.sig"
+          "signing_key": "https://persistent.oaistatic.com/codex-app-prod/linux/arch/26.1209.41427/repository-signing-key.gpg",
+          "package_index": "https://persistent.oaistatic.com/codex-app-prod/linux/arch/26.1209.41427/aarch64/openai-chatgpt.db",
+          "package_index_signature": "https://persistent.oaistatic.com/codex-app-prod/linux/arch/26.1209.41427/aarch64/openai-chatgpt.db.sig",
+          "package_signature": "https://persistent.oaistatic.com/codex-app-prod/linux/arch/26.1209.41427/aarch64/chatgpt-bin-26.1209.41427-1-aarch64.pkg.tar.zst.sig"
         },
         "signing_key_fingerprint": "3BFA0E4AE8B8CC16A2D9BA684A3B4A566C4660E4"
       },
-      "release_url": "https://github.com/ConvedgeDev/omarchyBox-dist/releases/download/v0.1.22/chatgpt-bin-26.1209.32027-1-aarch64.pkg.tar.zst"
+      "release_url": "https://github.com/ConvedgeDev/omarchyBox-dist/releases/download/v0.1.23/chatgpt-bin-26.1209.41427-1-aarch64.pkg.tar.zst"
     }
   ]
 }
