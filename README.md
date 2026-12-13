@@ -1,6 +1,6 @@
 # Linux ARM64 Desktop Apps
 
-Verified Linux ARM64 installer mirrors for **Claude Desktop** and **ChatGPT / Codex App**. Each GitHub Release contains the exact installer files published by Anthropic and OpenAI, plus a checksum file and machine-readable metadata for offline installs and reproducible downloads.
+Verified Linux ARM64 installer mirrors for **Claude Desktop** and **ChatGPT / Codex App**. Each Linux release contains the exact installer files published by Anthropic and OpenAI, plus a checksum file and machine-readable metadata for offline installs and reproducible downloads.
 
 **English** · [中文说明](#中文说明)
 
@@ -52,6 +52,10 @@ Only Linux ARM64 (`aarch64`) packages are mirrored here. For other distributions
 
 Vendor application packages, updates and support remain the responsibility of Anthropic and OpenAI. Use of each application is governed by its vendor terms: [Anthropic terms](https://www.anthropic.com/legal/consumer-terms) · [OpenAI terms](https://openai.com/policies/row-terms-of-use/).
 
+## macOS launcher channel
+
+Linux bundles use `vX.Y.Z` and keep GitHub **Latest** for Linux clients. The macOS launcher has an independent version sequence. When enabled, it reads `updates/macos/arm64/stable.json` on `main`. Its publisher uploads a signed, notarized Apple Silicon DMG under a new `mac-vX.Y.Z` tag with `--latest=false`, verifies the public asset, then updates the manifest. Treat published Mac tags and assets as immutable. A missing manifest means this channel has no published update. This repository does not ship a sample live manifest.
+
 ## Maintainer publishing
 
 Download the current official packages, refresh every generated file, tag the repository and publish the release assets with:
@@ -60,7 +64,7 @@ Download the current official packages, refresh every generated file, tag the re
 bash scripts/build-release.sh
 ```
 
-Without `--release`, the script increments the latest release's patch version. To refresh assets on an existing release, use `--replace-existing --release vX.Y.Z`. Add `--if-changed` to skip publishing when the verified vendor versions already match the current manifest. It requires `curl`, `gpg`, `python3`, `git` and an authenticated `gh` CLI; the GitHub workflow runs the same command on an Ubuntu runner.
+Without `--release`, the script increments the Linux patch in `desktop-arm64.json`. Publishing requires that version to match the highest stable Linux tag on `origin`. Sync the checkout and tags if validation fails. To refresh the current Linux release, use `--replace-existing --release vX.Y.Z` with its exact tag. Add `--if-changed` to skip publishing when the verified vendor versions already match the current manifest. It requires `curl`, `gpg`, `python3`, `git` and an authenticated `gh` CLI; the GitHub workflow runs the same command on an Ubuntu runner.
 
 The GitHub Actions workflow also runs daily at 09:17 Asia/Singapore. Scheduled runs verify the vendor indexes and publish the next patch only when a package version changes; unchanged runs exit without creating a release.
 
@@ -68,7 +72,7 @@ The GitHub Actions workflow also runs daily at 09:17 Asia/Singapore. Scheduled r
 
 ## 中文说明
 
-这里镜像两个 Linux ARM64 桌面应用的官方安装包：**Claude Desktop** 和 **ChatGPT / Codex App**。每个 GitHub Release 都包含 Anthropic 与 OpenAI 发布的原始安装文件，以及校验文件和机器可读清单元数据，方便离线安装、固定版本和重复下载。
+这里镜像两个 Linux ARM64 桌面应用的官方安装包：**Claude Desktop** 和 **ChatGPT / Codex App**。每个 Linux Release 都包含 Anthropic 与 OpenAI 发布的原始安装文件，以及校验文件和机器可读清单元数据，方便离线安装、固定版本和重复下载。
 
 ## 下载 v0.1.22
 
@@ -118,6 +122,10 @@ Release 里的校验值由已经通过厂商签名和签名索引验证的安装
 
 第三方安装包、更新和支持由 Anthropic 与 OpenAI 提供，软件使用遵循各厂商条款：[Anthropic 条款](https://www.anthropic.com/legal/consumer-terms) · [OpenAI 条款](https://openai.com/policies/row-terms-of-use/)。
 
+## macOS 启动器更新通道
+
+Linux 使用 `vX.Y.Z`，GitHub **Latest** 留给 Linux 客户端。macOS 启动器独立编号，启用后读取 `main` 分支的 `updates/macos/arm64/stable.json`。发布工具先用新标签 `mac-vX.Y.Z` 和 `--latest=false` 上传经过签名和公证的 Apple Silicon DMG，确认文件可公开下载，再更新清单。已发布的 macOS 标签和文件保持不变。清单尚未发布时，该通道暂无更新。本仓库不提供线上示例清单。
+
 ## 维护者发布
 
 运行下面的命令即可从官网下载当前安装包、刷新自动生成的文件、打 tag 并上传 GitHub Release：
@@ -126,6 +134,6 @@ Release 里的校验值由已经通过厂商签名和签名索引验证的安装
 bash scripts/build-release.sh
 ```
 
-不传 `--release` 时，脚本会把最新 Release 的补丁版本加一。要刷新已有 Release 的文件，使用 `--replace-existing --release vX.Y.Z`。加上 `--if-changed` 后，如果官网版本与当前清单一致，脚本会直接结束，不再发布新 Release。脚本依赖 `curl`、`gpg`、`python3`、`git` 和已登录的 `gh`；仓库内的 GitHub Actions 工作流会在 Ubuntu runner 上执行同一脚本。
+不传 `--release` 时，脚本会将 `desktop-arm64.json` 的 Linux 补丁版本加一。发布前会核对清单与 `origin` 上的最高稳定 Linux 标签是否一致。若验证失败，请先同步分支和标签。只允许用 `--replace-existing --release vX.Y.Z` 刷新与当前清单匹配的 Linux 版本。加上 `--if-changed` 后，如果官网版本与当前清单一致，脚本会直接结束，不再发布新 Release。脚本依赖 `curl`、`gpg`、`python3`、`git` 和已登录的 `gh`；仓库内的 GitHub Actions 工作流会在 Ubuntu runner 上执行同一脚本。
 
 GitHub Actions 工作流还会每天新加坡时间 09:17 自动运行。定时任务会验证厂商签名索引，只在安装包版本变化时发布下一个补丁版本；版本未变化时不会创建重复 Release。

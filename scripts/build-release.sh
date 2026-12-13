@@ -35,8 +35,8 @@ GitHub Release assets.
 
 Options:
   --release TAG       Release tag, for example v0.1.13. Defaults to the next
-                      patch after the latest GitHub Release.
-  --replace-existing  Refresh an existing tag/release. The tag is advanced to the
+                      patch after the Linux manifest in desktop-arm64.json.
+  --replace-existing  Refresh the current Linux tag. The tag is advanced to the
                       generated commit and stale release assets are removed.
   --if-changed        Compare the verified vendor versions with the current
                       manifest and exit without publishing when nothing changed.
@@ -58,6 +58,7 @@ while (($#)); do
     case "$1" in
         --release)
             (($# >= 2)) || die '--release requires a tag.'
+            [[ -n $2 ]] || die '--release requires a non-empty tag.'
             RELEASE=$2
             shift 2
             ;;
@@ -111,15 +112,29 @@ fi
 [[ $REPO =~ ^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$ ]] || die "Invalid repository: $REPO"
 BRANCH=$(git symbolic-ref --short HEAD 2>/dev/null) || die 'The checkout must be on a branch.'
 
-if [[ -z $RELEASE ]]; then
-    latest=$(gh release list --repo "$REPO" --limit 1 --json tagName --jq '.[0].tagName // ""' 2>/dev/null || true)
-    RELEASE=$(python3 scripts/release_files.py bump --latest "$latest")
-    note "No --release given; using next patch $RELEASE."
+# GitHub orders releases by date, including releases marked --latest=false.
+# Keep the Linux channel tied to its manifest, and reject stale checkouts.
+selection=(--manifest "$ROOT/desktop-arm64.json" --requested "$RELEASE")
+if [[ $REPLACE -eq 1 ]]; then selection+=(--replace-existing); fi
+if [[ $PUBLISH -eq 1 ]]; then
+    remote_refs=$(git ls-remote --refs origin 'refs/tags/v*') || die 'Cannot verify remote Linux tags.'
+    tags=$(awk -F 'refs/tags/' '{print $2}' <<< "$remote_refs")
+    selection+=(--publishing)
+else
+    tags=$(git tag --list 'v*')
 fi
-[[ $RELEASE =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || die "Release tag must look like vX.Y.Z: $RELEASE"
+RELEASE=$(python3 scripts/release_files.py bump "${selection[@]}" <<< "$tags")
+note "Selected Linux release $RELEASE."
 
-if git rev-parse -q --verify "refs/tags/$RELEASE" >/dev/null; then
-    [[ $REPLACE -eq 1 ]] || die "Tag $RELEASE already exists; use --replace-existing to refresh it."
+tag_ref="refs/tags/$RELEASE"
+lease="--force-with-lease=$tag_ref:"
+if [[ $PUBLISH -eq 1 && $REPLACE -eq 1 ]]; then
+    previous=$(awk -v ref="$tag_ref" '$2 == ref {print $1}' <<< "$remote_refs")
+    [[ -n $previous && $(git rev-parse --verify "$tag_ref") == "$previous" ]] ||
+        die 'Fetch the current Linux tag before refreshing it.'
+    lease="--force-with-lease=$tag_ref:$previous"
+elif [[ $REPLACE -eq 0 ]] && git rev-parse -q --verify "$tag_ref" >/dev/null; then
+    die "Tag $RELEASE already exists."
 fi
 
 TMP_ROOT=${TMPDIR:-/tmp}
@@ -346,19 +361,17 @@ if ! git diff --cached --quiet; then
     git commit -m "Release $RELEASE Linux ARM64 desktop installers"
 fi
 
-tag_ref="refs/tags/$RELEASE"
-if git rev-parse -q --verify "refs/tags/$RELEASE" >/dev/null; then
+if [[ $REPLACE -eq 1 ]]; then
     git tag -fa "$RELEASE" -m "Linux ARM64 desktop apps $RELEASE" HEAD
-    tag_ref="+$tag_ref"
-    note "Updated tag $RELEASE to the generated release commit."
 else
     git tag -a "$RELEASE" -m "Linux ARM64 desktop apps $RELEASE"
 fi
-git push --atomic origin "refs/heads/$BRANCH" "$tag_ref"
+git push --atomic "$lease" origin "refs/heads/$BRANCH" "$tag_ref"
 
 assets=("$STAGE/$claude_file" "$STAGE/$chatgpt_file" "$ROOT/SHA256SUMS" "$ROOT/desktop-arm64.json")
 for asset in "${assets[@]}"; do [[ -f $asset ]] || die "Missing release asset: $asset"; done
 if gh release view "$RELEASE" --repo "$REPO" >/dev/null 2>&1; then
+    [[ $REPLACE -eq 1 ]] || die "Release $RELEASE already exists. Refusing to overwrite."
     gh release upload "$RELEASE" "${assets[@]}" --repo "$REPO" --clobber
     gh release view "$RELEASE" --repo "$REPO" --json assets > "$STAGE/existing-assets.json"
     python3 - "$STAGE/existing-assets.json" "${assets[@]}" > "$STAGE/stale-assets.txt" <<'PYCODE'
@@ -376,11 +389,11 @@ PYCODE
         [[ -z $stale ]] || gh release delete-asset "$RELEASE" "$stale" --repo "$REPO" --yes
     done < "$STAGE/stale-assets.txt"
     gh release edit "$RELEASE" --repo "$REPO" \
-        --title "Linux ARM64 desktop apps $RELEASE" \
+        --latest --title "Linux ARM64 desktop apps $RELEASE" \
         --notes-file "$STAGE/release-notes.md"
 else
     gh release create "$RELEASE" "${assets[@]}" --repo "$REPO" \
-        --title "Linux ARM64 desktop apps $RELEASE" \
+        --latest --title "Linux ARM64 desktop apps $RELEASE" \
         --notes-file "$STAGE/release-notes.md"
 fi
 

@@ -307,13 +307,45 @@ def unchanged(args: argparse.Namespace) -> None:
         raise SystemExit(1)
 
 
-def bump(args: argparse.Namespace) -> None:
-    match = re.fullmatch(r"v([0-9]+)\.([0-9]+)\.([0-9]+)", args.latest or "")
+LINUX_TAG = re.compile(r"v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)")
+
+
+def linux_version(tag: str) -> tuple[int, int, int]:
+    match = isinstance(tag, str) and LINUX_TAG.fullmatch(tag)
     if not match:
-        print("v0.1.0")
-        return
-    major, minor, patch = map(int, match.groups())
-    print(f"v{major}.{minor}.{patch + 1}")
+        fail("Expected a Linux release tag in the form vX.Y.Z.")
+    return tuple(map(int, match.groups()))
+
+
+def linux_release(manifest: dict, tags: list[str], requested: str, replace: bool,
+                  publishing: bool) -> str:
+    if (not isinstance(manifest, dict) or manifest.get("schema_version") != 1
+            or manifest.get("architecture") != "Linux ARM64"):
+        fail("Expected the Linux ARM64 desktop manifest.")
+    current = manifest.get("release")
+    version = linux_version(current)
+    # The Mac channel and prereleases may be newer by date or number.
+    latest = max((linux_version(t) for t in tags if LINUX_TAG.fullmatch(t)), default=None)
+    if latest is not None and latest > version:
+        fail("Stale Linux manifest. Update the checkout before publishing.")
+    if publishing and latest != version:
+        fail("The current Linux manifest does not match the remote tags.")
+    if replace:
+        if requested != current:
+            fail("--replace-existing requires --release matching the current Linux manifest.")
+        return current
+    if requested:
+        if linux_version(requested) <= version:
+            fail("The requested Linux release must be newer than the current manifest.")
+        return requested
+    major, minor, patch = version
+    return f"v{major}.{minor}.{patch + 1}"
+
+
+def bump(args: argparse.Namespace) -> None:
+    manifest = read_json(Path(args.manifest))
+    print(linux_release(manifest, sys.stdin.read().splitlines(), args.requested,
+                        args.replace_existing, args.publishing))
 
 
 def parser() -> argparse.ArgumentParser:
@@ -368,7 +400,10 @@ def parser() -> argparse.ArgumentParser:
     item.set_defaults(func=unchanged)
 
     item = sub.add_parser("bump")
-    item.add_argument("--latest", default="")
+    item.add_argument("--manifest", required=True)
+    item.add_argument("--requested", default="")
+    item.add_argument("--replace-existing", action="store_true")
+    item.add_argument("--publishing", action="store_true")
     item.set_defaults(func=bump)
     return result
 
