@@ -1,4 +1,12 @@
-# Linux ARM64 Desktop Apps
+# omarchyBox downloads
+
+## omarchyBox for Mac
+
+**[Download 0.1.13 for Apple Silicon](https://update.claudeuse.com/omarchybox/releases/0.1.13/omarchyBox-0.1.13-arm64.dmg)** · [Release notes and SHA-256](https://github.com/ConvedgeDev/omarchyBox-dist/releases/tag/mac-v0.1.13) · [Stable channel](updates/macos/arm64/stable.json)
+
+Requires macOS 15 or later. Open the signed and notarized disk image and drag omarchyBox into Applications. Install manually once if you use 0.1.12 or earlier. Future updates are available from the lower-left corner of the launcher.
+
+## Linux ARM64 desktop apps
 
 Verified Linux ARM64 installer mirrors for **Claude Desktop** and **ChatGPT / Codex App**. Each Linux release contains the exact installer files published by Anthropic and OpenAI, plus a checksum file and machine-readable metadata for offline installs and reproducible downloads.
 
@@ -54,7 +62,9 @@ Vendor application packages, updates and support remain the responsibility of An
 
 ## macOS launcher channel
 
-Linux bundles use `vX.Y.Z` and keep GitHub **Latest** for Linux clients. The macOS launcher has an independent version sequence. When enabled, it reads `updates/macos/arm64/stable.json` on `main`. Its publisher uploads a signed, notarized Apple Silicon DMG under a new `mac-vX.Y.Z` tag with `--latest=false`, verifies the public asset, then updates the manifest. Treat published Mac tags and assets as immutable. A missing manifest means this channel has no published update. This repository does not ship a sample live manifest.
+The Mac client checks [stable.json](updates/macos/arm64/stable.json) on `main`. Each `mac-vX.Y.Z` GitHub release lists a direct download and its SHA-256. Only Cloudflare R2 stores the Mac DMG. The read-only [verification workflow](.github/workflows/verify-macos-update.yml) checks the manifest and downloads the exact file anonymously on every channel update. To verify locally, run `python3 -I scripts/verify_macos_update.py` in this checkout.
+
+Linux bundles retain the `vX.Y.Z` tag format and GitHub **Latest**. The following publishing steps apply to Linux only.
 
 ## Maintainer publishing
 
@@ -71,6 +81,14 @@ The GitHub Actions workflow also runs daily at 09:17 Asia/Singapore. Scheduled r
 ---
 
 ## 中文说明
+
+### omarchyBox Mac 客户端
+
+**[下载 0.1.13（Apple Silicon）](https://update.claudeuse.com/omarchybox/releases/0.1.13/omarchyBox-0.1.13-arm64.dmg)** · [发行说明与 SHA-256](https://github.com/ConvedgeDev/omarchyBox-dist/releases/tag/mac-v0.1.13) · [版本清单](updates/macos/arm64/stable.json)
+
+需要 macOS 15 或更高版本。打开已签名并通过 Apple 公证的安装包，将 omarchyBox 拖入“应用程序”。0.1.12 及更早版本需手动升级一次，后续可在启动器左下角检查更新。
+
+### Linux ARM64 桌面应用
 
 这里镜像两个 Linux ARM64 桌面应用的官方安装包：**Claude Desktop** 和 **ChatGPT / Codex App**。每个 Linux Release 都包含 Anthropic 与 OpenAI 发布的原始安装文件，以及校验文件和机器可读清单元数据，方便离线安装、固定版本和重复下载。
 
@@ -124,7 +142,7 @@ Release 里的校验值由已经通过厂商签名和签名索引验证的安装
 
 ## macOS 启动器更新通道
 
-Linux 使用 `vX.Y.Z`，GitHub **Latest** 留给 Linux 客户端。macOS 启动器独立编号，启用后读取 `main` 分支的 `updates/macos/arm64/stable.json`。发布工具先用新标签 `mac-vX.Y.Z` 和 `--latest=false` 上传经过签名和公证的 Apple Silicon DMG，确认文件可公开下载，再更新清单。已发布的 macOS 标签和文件保持不变。清单尚未发布时，该通道暂无更新。本仓库不提供线上示例清单。
+客户端从 GitHub 的 [stable.json](updates/macos/arm64/stable.json) 读取版本和校验信息。每个 `mac-vX.Y.Z` 发布记录均提供 DMG 直链及 SHA-256。Mac 安装包只存储在 Cloudflare R2。清单变更时 GitHub Actions 自动匿名下载并复核。也可以在本仓库执行 `python3 -I scripts/verify_macos_update.py`。Linux 保留 `vX.Y.Z` 标签和 GitHub Latest。下面的发布命令仅用于 Linux。
 
 ## 维护者发布
 

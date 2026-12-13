@@ -1,0 +1,27 @@
+name: Verify macOS update
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [updates/macos/arm64/stable.json]
+  pull_request:
+    branches: [main]
+    paths: [updates/macos/arm64/stable.json]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Check out the exact channel revision
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - name: Test manifest and download checks
+        run: python3 -I -B -m unittest discover -s tests -p test_macos_update.py
+      - name: Verify the direct Cloudflare DMG download without credentials
+        run: python3 -I -B scripts/verify_macos_update.py
