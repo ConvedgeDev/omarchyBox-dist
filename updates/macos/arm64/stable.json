@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "bundleID": "com.jingming.omarchybox",
+  "architecture": "arm64",
+  "platform": "macos",
+  "channel": "stable",
+  "version": "0.1.13",
+  "build": 14,
+  "notes": {
+    "en": "- Check for omarchyBox updates from the sidebar. Signed installations can download updates automatically and install when you quit the app with the VM stopped.\n- Explore omarchyBox Pro, its residential network acceleration and Singapore regional presets. Personal networking works without Pro.\n- Use Tailscale and the built-in private network together, choose one internet exit and check the active connection from Linux.\n- Choose a VM time zone, language and regional formats, or follow this Mac.",
+    "zh-Hans": "- 在侧边栏检查 omarchyBox 更新。正式签名版支持后台下载，虚拟机关机后可在退出应用时安装。\n- 在首页查看 omarchyBox Pro 的家庭宽带加速和新加坡地区预设。个人网络无需登录 Pro。\n- Tailscale 可与内置私网同时使用。选择一个公网出口，并从 Linux 检测实际连接。\n- 分别设置虚拟机的时区、地区格式和语言，也可跟随此 Mac。"
+  },
+  "minimumSystemVersion": "15.0",
+  "publishedAt": "2026-12-13T10:57:37Z",
+  "url": "https://update.claudeuse.com/omarchybox/releases/0.1.13/omarchyBox-0.1.13-arm64.dmg",
+  "size": 35390274,
+  "sha256": "618b9a859988bb04b9dd875c1b9c8f0b6b2806be67aee37c27dc4202af116a09"
+}
