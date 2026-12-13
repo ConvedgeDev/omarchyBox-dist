@@ -2,7 +2,7 @@
 
 ## omarchyBox for Mac
 
-**[Download 0.1.13 for Apple Silicon](https://update.claudeuse.com/omarchybox/releases/0.1.13/omarchyBox-0.1.13-arm64.dmg)** · [Release notes and SHA-256](https://github.com/ConvedgeDev/omarchyBox-dist/releases/tag/mac-v0.1.13) · [Stable channel](updates/macos/arm64/stable.json)
+**[0.1.13 release and SHA-256 for Apple Silicon](https://github.com/ConvedgeDev/omarchyBox-dist/releases/tag/mac-v0.1.13)** · [Stable channel](updates/macos/arm64/stable.json)
 
 Requires macOS 15 or later. Open the signed and notarized disk image and drag omarchyBox into Applications. Install manually once if you use 0.1.12 or earlier. Future updates are available from the lower-left corner of the launcher.
 
@@ -84,7 +84,7 @@ The GitHub Actions workflow also runs daily at 09:17 Asia/Singapore. Scheduled r
 
 ### omarchyBox Mac 客户端
 
-**[下载 0.1.13（Apple Silicon）](https://update.claudeuse.com/omarchybox/releases/0.1.13/omarchyBox-0.1.13-arm64.dmg)** · [发行说明与 SHA-256](https://github.com/ConvedgeDev/omarchyBox-dist/releases/tag/mac-v0.1.13) · [版本清单](updates/macos/arm64/stable.json)
+**[0.1.13 发布页与 SHA-256（Apple Silicon）](https://github.com/ConvedgeDev/omarchyBox-dist/releases/tag/mac-v0.1.13)** · [版本清单](updates/macos/arm64/stable.json)
 
 需要 macOS 15 或更高版本。打开已签名并通过 Apple 公证的安装包，将 omarchyBox 拖入“应用程序”。0.1.12 及更早版本需手动升级一次，后续可在启动器左下角检查更新。
 
