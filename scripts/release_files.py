@@ -45,8 +45,9 @@ def claude_select(stage: Path, index: str, base_url: str, key_url: str, key_fpr:
     release_path = stage / "Release"
     packages_path = stage / "Packages.gz"
     try:
-        release = release_path.read_text(encoding="utf-8")
-    except OSError as exc:
+        release_bytes = release_path.read_bytes()
+        release = "\n".join(release_bytes.decode("utf-8").splitlines())
+    except (OSError, UnicodeError) as exc:
         fail(f"Could not read Anthropic Release file: {exc}")
 
     release_fields = fields(release)
@@ -55,12 +56,20 @@ def claude_select(stage: Path, index: str, base_url: str, key_url: str, key_fpr:
     if "arm64" not in release_fields.get("Architectures", "").split():
         fail("Claude Desktop: signed Release does not list arm64.")
 
+    now = dt.datetime.now(dt.timezone.utc)
+    try:
+        release_date = parsedate_to_datetime(release_fields.get("Date"))
+        if release_date.tzinfo is None or release_date > now + dt.timedelta(seconds=10):
+            raise ValueError
+    except (TypeError, ValueError, OverflowError):
+        fail("Claude Desktop: signed Release has a missing, invalid, or future Date.")
+
     valid_until = release_fields.get("Valid-Until")
     try:
         expiry = parsedate_to_datetime(valid_until)
-        if expiry.tzinfo is None or expiry <= dt.datetime.now(dt.timezone.utc):
+        if expiry.tzinfo is None or expiry <= max(now, release_date):
             raise ValueError
-    except (KeyError, TypeError, ValueError, OverflowError):
+    except (TypeError, ValueError, OverflowError):
         fail("Claude Desktop: signed Release has a missing, invalid, or expired Valid-Until.")
 
     section = re.search(r"(?m)^SHA256:\n((?:[ \t].*\n?)+)", release)
@@ -98,15 +107,12 @@ def claude_select(stage: Path, index: str, base_url: str, key_url: str, key_fpr:
     info = versions[version]
     package_path = info["Filename"]
     filename = Path(package_path).name
-    detached = (stage / "Release.gpg").is_file()
-    signed_file = "Release" if detached else "InRelease"
     metadata = {
         "signing_key": key_url,
-        "signed_release": f"{base_url}/dists/stable/{signed_file}",
+        "signed_release": f"{base_url}/dists/stable/Release",
+        "release_signature": f"{base_url}/dists/stable/Release.gpg",
         "package_index": f"{base_url}/dists/stable/{index}",
     }
-    if detached:
-        metadata["release_signature"] = f"{base_url}/dists/stable/Release.gpg"
     return {
         "name": CLAUDE_NAME,
         "version": version,
@@ -115,8 +121,10 @@ def claude_select(stage: Path, index: str, base_url: str, key_url: str, key_fpr:
         "size_bytes": int(info["Size"]),
         "sha256": info["SHA256"],
         "verification": {
-            "method": f"OpenPGP signed {signed_file}, SHA-256 of ARM64 Packages.gz, SHA-256 of DEB",
+            "method": "OpenPGP signed Release, SHA-256 of ARM64 Packages.gz, SHA-256 of DEB",
             "metadata": metadata,
+            "release_date_utc": release_date.astimezone(dt.timezone.utc).isoformat(),
+            "release_sha256": hashlib.sha256(release_bytes).hexdigest(),
             "release_valid_until_utc": valid_until,
             "signing_key_fingerprint": key_fpr,
         },
@@ -307,6 +315,65 @@ def unchanged(args: argparse.Namespace) -> None:
         raise SystemExit(1)
 
 
+def package_identity(package: dict) -> tuple[tuple[tuple[int, ...], int], str, str, int]:
+    version = re.fullmatch(r"([0-9]+(?:\.[0-9]+)+)(?:-([0-9]+))?", package["version"])
+    filename, digest, size = package["filename"], package["sha256"], package["size_bytes"]
+    if (version is None or not isinstance(filename, str) or not filename
+            or not re.fullmatch(r"[0-9a-f]{64}", digest) or type(size) is not int or size < 1):
+        raise ValueError
+    version_key = tuple(map(int, version[1].split("."))), int(version[2] or "0")
+    return version_key, filename, digest, size
+
+
+def release_progress(manifest: dict, claude: dict, chatgpt: dict, checkpoint: dict) -> dict:
+    try:
+        previous = manifest["packages"]
+        published = {package["name"]: package for package in previous}
+        if len(previous) != 2 or published.keys() != {CLAUDE_NAME, CHATGPT_NAME}:
+            raise ValueError
+        for name, candidate in ((CLAUDE_NAME, claude), (CHATGPT_NAME, chatgpt)):
+            if candidate["name"] != name:
+                raise ValueError
+            old_version, *old_package = package_identity(published[name])
+            new_version, *new_package = package_identity(candidate)
+            if new_version < old_version:
+                fail(f"{name}: vendor package version rolled back below {published[name]['version']}.")
+            if new_version == old_version and new_package != old_package:
+                fail(f"{name}: package identity changed for published version {published[name]['version']}.")
+    except (KeyError, TypeError, ValueError):
+        fail("Could not validate package versions and digests against the Linux manifest.")
+
+    try:
+        current = claude["verification"]
+        old_date = dt.datetime.fromisoformat(checkpoint["release_date_utc"])
+        new_date = dt.datetime.fromisoformat(current["release_date_utc"])
+        old_digest = checkpoint["release_sha256"]
+        new_digest = current["release_sha256"]
+        if (old_date.tzinfo is None or new_date.tzinfo is None
+                or not re.fullmatch(r"[0-9a-f]{64}", old_digest)
+                or not re.fullmatch(r"[0-9a-f]{64}", new_digest)):
+            raise ValueError
+    except (KeyError, TypeError, ValueError):
+        fail("Could not validate the Anthropic signed Release checkpoint.")
+
+    if new_date < old_date:
+        fail("Claude Desktop: signed Release Date rolled back below the trusted checkpoint.")
+    if new_date == old_date and new_digest != old_digest:
+        fail("Claude Desktop: signed Release contents changed at the trusted Date.")
+    return {
+        "release_date_utc": new_date.astimezone(dt.timezone.utc).isoformat(),
+        "release_sha256": new_digest,
+    }
+
+
+def check_progress(args: argparse.Namespace) -> None:
+    checkpoint = release_progress(
+        read_json(Path(args.manifest)), read_json(Path(args.claude_json)),
+        read_json(Path(args.chatgpt_json)), read_json(Path(args.checkpoint)),
+    )
+    write_json(Path(args.output), checkpoint)
+
+
 LINUX_TAG = re.compile(r"v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)")
 
 
@@ -398,6 +465,14 @@ def parser() -> argparse.ArgumentParser:
     item.add_argument("--claude-json", required=True)
     item.add_argument("--chatgpt-json", required=True)
     item.set_defaults(func=unchanged)
+
+    item = sub.add_parser("check-progress")
+    item.add_argument("--manifest", required=True)
+    item.add_argument("--claude-json", required=True)
+    item.add_argument("--chatgpt-json", required=True)
+    item.add_argument("--checkpoint", required=True)
+    item.add_argument("--output", required=True)
+    item.set_defaults(func=check_progress)
 
     item = sub.add_parser("bump")
     item.add_argument("--manifest", required=True)

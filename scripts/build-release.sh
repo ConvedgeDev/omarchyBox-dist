@@ -12,6 +12,7 @@ CLAUDE_APT=$CLAUDE_BASE/apt/stable
 CLAUDE_INDEX=main/binary-arm64/Packages.gz
 CLAUDE_KEY_URL=$CLAUDE_BASE/key.asc
 CLAUDE_FPR=31DDDE24DDFAB679F42D7BD2BAA929FF1A7ECACE
+CLAUDE_CHECKPOINT=$ROOT/claude-apt-checkpoint.json
 
 OPENAI_BASE=https://persistent.oaistatic.com/codex-app-prod/linux
 OPENAI_FPR=3BFA0E4AE8B8CC16A2D9BA684A3B4A566C4660E4
@@ -111,13 +112,18 @@ if [[ -z $REPO ]]; then
 fi
 [[ $REPO =~ ^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$ ]] || die "Invalid repository: $REPO"
 BRANCH=$(git symbolic-ref --short HEAD 2>/dev/null) || die 'The checkout must be on a branch.'
+branch_ref="refs/heads/$BRANCH"
 
 # GitHub orders releases by date, including releases marked --latest=false.
 # Keep the Linux channel tied to its manifest, and reject stale checkouts.
 selection=(--manifest "$ROOT/desktop-arm64.json" --requested "$RELEASE")
 if [[ $REPLACE -eq 1 ]]; then selection+=(--replace-existing); fi
 if [[ $PUBLISH -eq 1 ]]; then
-    remote_refs=$(git ls-remote --refs origin 'refs/tags/v*') || die 'Cannot verify remote Linux tags.'
+    remote_refs=$(git ls-remote --refs origin "$branch_ref" 'refs/tags/v*') ||
+        die 'Cannot verify the remote branch and Linux tags.'
+    remote_head=$(awk -v ref="$branch_ref" '$2 == ref {print $1}' <<< "$remote_refs")
+    [[ -z $remote_head || $remote_head == "$(git rev-parse HEAD)" ]] ||
+        die 'The remote branch changed. Update the checkout before publishing.'
     tags=$(awk -F 'refs/tags/' '{print $2}' <<< "$remote_refs")
     selection+=(--publishing)
 else
@@ -201,24 +207,11 @@ gpg --no-options --homedir "$claude_gpg" --batch --no-autostart --import "$claud
 release_base=$CLAUDE_APT/dists/stable
 claude_verify=(gpg --no-options --homedir "$claude_gpg" --batch --no-autostart)
 claude_verify+=(--no-auto-key-retrieve --no-auto-key-import --trust-model always --status-fd 1)
-# APT supports both inline and detached signatures. Never retry a bad signature
-# against a different metadata file.
-http_status=$(fetch "$release_base/InRelease" "$claude_stage/InRelease" --no-fail --write-out '%{http_code}') ||
-    die 'Could not fetch Anthropic InRelease.'
-case "$http_status" in
-    200)
-        status=$("${claude_verify[@]}" --output "$claude_stage/Release" --decrypt "$claude_stage/InRelease") ||
-            die 'Anthropic InRelease signature verification failed.'
-        ;;
-    404|410)
-        printf 'Anthropic InRelease unavailable. Verifying Release with Release.gpg.\n' >&2
-        fetch "$release_base/Release" "$claude_stage/Release"
-        fetch "$release_base/Release.gpg" "$claude_stage/Release.gpg"
-        status=$("${claude_verify[@]}" --verify "$claude_stage/Release.gpg" "$claude_stage/Release") ||
-            die 'Anthropic Release.gpg signature verification failed.'
-        ;;
-    *) die "Could not fetch Anthropic InRelease (HTTP $http_status)." ;;
-esac
+# Use the official APT Release and its detached signature for this channel.
+fetch "$release_base/Release" "$claude_stage/Release"
+fetch "$release_base/Release.gpg" "$claude_stage/Release.gpg"
+status=$("${claude_verify[@]}" --verify "$claude_stage/Release.gpg" "$claude_stage/Release") ||
+    die 'Anthropic Release.gpg signature verification failed.'
 awk -v pin="$CLAUDE_FPR" '
     $1 == "[GNUPG:]" && $2 == "VALIDSIG" && ($3 == pin || $NF == pin) { valid++ }
     $1 == "[GNUPG:]" && $2 ~ /^(BADSIG|ERRSIG|EXPSIG|EXPKEYSIG|REVKEYSIG|KEYREVOKED|KEYEXPIRED|SIGEXPIRED)$/ { invalid=1 }
@@ -295,9 +288,24 @@ for version in "${openai_versions[@]}"; do
 done
 [[ $chatgpt_selected -eq 1 ]] || die 'No published OpenAI ARM64 release could be verified.'
 
+next_checkpoint="$STAGE/claude-apt-checkpoint.json"
+python3 scripts/release_files.py check-progress \
+    --manifest "$ROOT/desktop-arm64.json" --checkpoint "$CLAUDE_CHECKPOINT" \
+    --claude-json "$STAGE/claude.json" --chatgpt-json "$STAGE/chatgpt.json" \
+    --output "$next_checkpoint"
+note 'Signed Anthropic Release and vendor package versions passed rollback checks.'
+
 if [[ $IF_CHANGED -eq 1 ]] && python3 scripts/release_files.py unchanged \
     --manifest "$ROOT/desktop-arm64.json" \
     --claude-json "$STAGE/claude.json" --chatgpt-json "$STAGE/chatgpt.json"; then
+    # These package identities already match the fully verified Linux release.
+    if [[ $PUBLISH -eq 1 ]] && ! cmp -s "$CLAUDE_CHECKPOINT" "$next_checkpoint"; then
+        cp -- "$next_checkpoint" "$CLAUDE_CHECKPOINT"
+        git add -- "$CLAUDE_CHECKPOINT"
+        git commit -m 'Advance the verified Anthropic APT checkpoint'
+        git push origin "$branch_ref"
+        note 'Saved the newer Anthropic APT checkpoint.'
+    fi
     note 'No vendor package changes; skipping the release.'
     exit 0
 fi
@@ -356,7 +364,8 @@ if [[ $PUBLISH -eq 0 ]]; then
     exit 0
 fi
 
-git add -- README.md README.md.in desktop-arm64.json SHA256SUMS scripts/build-release.sh scripts/release_files.py
+cp -- "$next_checkpoint" "$CLAUDE_CHECKPOINT"
+git add -- README.md README.md.in desktop-arm64.json SHA256SUMS scripts/build-release.sh scripts/release_files.py "$CLAUDE_CHECKPOINT"
 if ! git diff --cached --quiet; then
     git commit -m "Release $RELEASE Linux ARM64 desktop installers"
 fi
@@ -366,7 +375,7 @@ if [[ $REPLACE -eq 1 ]]; then
 else
     git tag -a "$RELEASE" -m "Linux ARM64 desktop apps $RELEASE"
 fi
-git push --atomic "$lease" origin "refs/heads/$BRANCH" "$tag_ref"
+git push --atomic "$lease" origin "$branch_ref" "$tag_ref"
 
 assets=("$STAGE/$claude_file" "$STAGE/$chatgpt_file" "$ROOT/SHA256SUMS" "$ROOT/desktop-arm64.json")
 for asset in "${assets[@]}"; do [[ -f $asset ]] || die "Missing release asset: $asset"; done
