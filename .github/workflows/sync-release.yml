@@ -46,6 +46,9 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends gnupg
 
+      - name: Test Linux release verification
+        run: python3 -I -B -m unittest discover -s tests -p 'test_release*.py'
+
       - name: Configure git
         run: |
           git config user.name "desktop release bot"
