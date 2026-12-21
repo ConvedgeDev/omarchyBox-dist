@@ -4,15 +4,15 @@
   "architecture": "arm64",
   "platform": "macos",
   "channel": "stable",
-  "version": "0.1.13",
-  "build": 14,
+  "version": "1.0.1",
+  "build": 16,
   "notes": {
-    "en": "- Check for omarchyBox updates from the sidebar. Signed installations can download updates automatically and install when you quit the app with the VM stopped.\n- Explore omarchyBox Pro, its residential network acceleration and Singapore regional presets. Personal networking works without Pro.\n- Use Tailscale and the built-in private network together, choose one internet exit and check the active connection from Linux.\n- Choose a VM time zone, language and regional formats, or follow this Mac.",
-    "zh-Hans": "- 在侧边栏检查 omarchyBox 更新。正式签名版支持后台下载，虚拟机关机后可在退出应用时安装。\n- 在首页查看 omarchyBox Pro 的家庭宽带加速和新加坡地区预设。个人网络无需登录 Pro。\n- Tailscale 可与内置私网同时使用。选择一个公网出口，并从 Linux 检测实际连接。\n- 分别设置虚拟机的时区、地区格式和语言，也可跟随此 Mac。"
+    "en": "- Keep an existing omarchyBox VM on the same Mac. Before updating, shut down the VM and back up the entire workspace. To roll back, open the pre-update backup with the previous app.\n- Fix an unresponsive Continue button and check direct access against the correct temporary VM. Consent applies only to the current launch. Changing the account or network cancels it.\n- Move older guest networking to the private Mac adapter. Check your network settings after updating. Tailscale previously configured inside Linux may need a new sign-in. Existing desktops keep their customization.\n- Includes Try Omarchy v1.5.0, Mac keyboard options and improved display support. New VMs include BoxKit. On 0.1.12 and earlier, install the signed DMG manually.\n- Multiple public IPs can give inconclusive exit checks. If the Limine boot menu stays open, press Return. Full screen, dual displays, the display notch and paid activation have not been tested in this release.",
+    "zh-Hans": "- 同一台 Mac 上可沿用已有的 omarchyBox 虚拟机。更新前请关机并备份整个工作区。如需回退，用旧版应用打开更新前的备份。\n- 修复“继续启动”点击无响应，以及临时虚拟机错误读取常用工作区的问题。每次启动都要单独确认，期间若更换账号或修改网络选择，启动会取消。\n- 旧版客体组网迁移到 Mac 端的专用网卡。升级后请核对网络设置，原来在 Linux 中配置的 Tailscale 可能需要重新登录。已有桌面保留个性化设置。\n- 包含 Try Omarchy v1.5.0、Mac 键盘选项和显示改进。新建虚拟机提供 BoxKit。0.1.12 及更早版本请手动安装已签名的 DMG。\n- 多个公网地址可能导致出口检查无法确认。若停在 Limine 启动菜单，请按回车。本轮未测全屏、双屏、刘海区域及付费激活。"
   },
   "minimumSystemVersion": "15.0",
-  "publishedAt": "2026-12-13T10:57:37Z",
-  "url": "https://update.claudeuse.com/omarchybox/releases/0.1.13/omarchyBox-0.1.13-arm64.dmg",
-  "size": 35390274,
-  "sha256": "618b9a859988bb04b9dd875c1b9c8f0b6b2806be67aee37c27dc4202af116a09"
+  "publishedAt": "2026-12-21T17:25:54Z",
+  "url": "https://update.claudeuse.com/omarchybox/releases/1.0.1/omarchyBox-1.0.1-arm64.dmg",
+  "size": 36052435,
+  "sha256": "0d6cb7107b2c3eedf18cd403ec257a168f128f5e06d81a87d2af77df587572dc"
 }
