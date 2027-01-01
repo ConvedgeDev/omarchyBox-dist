@@ -1,17 +1,17 @@
 {
   "schema_version": 1,
-  "release": "v0.1.32",
+  "release": "v0.1.33",
   "architecture": "Linux ARM64",
-  "verified_on": "2026-12-30",
+  "verified_on": "2027-01-01",
   "repository": "https://github.com/ConvedgeDev/omarchyBox-dist",
   "packages": [
     {
       "name": "Claude Desktop",
-      "version": "20.10192.1",
-      "filename": "claude-desktop_20.10192.1_arm64.deb",
-      "url": "https://downloads.claude.ai/claude-desktop/apt/stable/pool/main/c/claude-desktop/claude-desktop_20.10192.1_arm64.deb",
-      "size_bytes": 190068276,
-      "sha256": "742553fe4c8b27408a54ab02e5e0366e8a3e135188966396da9e48cf98f4273e",
+      "version": "20.12914.0",
+      "filename": "claude-desktop_20.12914.0_arm64.deb",
+      "url": "https://downloads.claude.ai/claude-desktop/apt/stable/pool/main/c/claude-desktop/claude-desktop_20.12914.0_arm64.deb",
+      "size_bytes": 190755868,
+      "sha256": "af7de212e15b2a93118597d3c046428ec3433d68395f4643a5fcb0294fe0db14",
       "verification": {
         "method": "OpenPGP signed Release, SHA-256 of ARM64 Packages.gz, SHA-256 of DEB",
         "metadata": {
@@ -20,12 +20,12 @@
           "release_signature": "https://downloads.claude.ai/claude-desktop/apt/stable/dists/stable/Release.gpg",
           "package_index": "https://downloads.claude.ai/claude-desktop/apt/stable/dists/stable/main/binary-arm64/Packages.gz"
         },
-        "release_date_utc": "2026-12-30T06:01:28+00:00",
-        "release_sha256": "b6b0461d23893904db73950147331e3dc6a4bc4868b74f408add2493365d1b72",
-        "release_valid_until_utc": "Fri, 29 Jan 2027 06:01:28 UTC",
+        "release_date_utc": "2026-12-31T18:16:06+00:00",
+        "release_sha256": "7b380109e633d4a843766775081340e623bda646fc381c777c95f9f8f21e050e",
+        "release_valid_until_utc": "Sat, 30 Jan 2027 18:16:06 UTC",
         "signing_key_fingerprint": "31DDDE24DDFAB679F42D7BD2BAA929FF1A7ECACE"
       },
-      "release_url": "https://github.com/ConvedgeDev/omarchyBox-dist/releases/download/v0.1.32/claude-desktop_20.10192.1_arm64.deb"
+      "release_url": "https://github.com/ConvedgeDev/omarchyBox-dist/releases/download/v0.1.33/claude-desktop_20.12914.0_arm64.deb"
     },
     {
       "name": "ChatGPT / Codex App",
@@ -44,7 +44,7 @@
         },
         "signing_key_fingerprint": "3BFA0E4AE8B8CC16A2D9BA684A3B4A566C4660E4"
       },
-      "release_url": "https://github.com/ConvedgeDev/omarchyBox-dist/releases/download/v0.1.32/chatgpt-bin-26.1218.102019-1-aarch64.pkg.tar.zst"
+      "release_url": "https://github.com/ConvedgeDev/omarchyBox-dist/releases/download/v0.1.33/chatgpt-bin-26.1218.102019-1-aarch64.pkg.tar.zst"
     }
   ]
 }
